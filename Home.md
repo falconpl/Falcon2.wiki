@@ -1,3 +1,3 @@
 
-* [Action Plan]
-* [Langauge Concepts]
+* [[Action Plan|Action Plan]]
+* [[Langauge Concepts|Language Concepts]]
