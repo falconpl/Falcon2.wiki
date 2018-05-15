@@ -38,4 +38,20 @@ where `Num1` and `Num2` are _source_ concepts, `w` is a weight function querying
 
 Under this paradigm, the _typing_ of the values is strictly determined by the _value function_ of the concepts. The values being manipulated in evaluation itself are considered _typeless_, as it is required that a type _adequate for the upcoming evaluation_ is obtained from the node through a value function. The failure of a concept to properly provide a valid value for an evaluation, or _receive_ a value as an intermediate or sink node in the graph, is considered an exception and makes the evaluation invalid.
 
+### Aspect orientation
 
+While it is _theoretically_ possible to perform a C-Rel graph evaluation solely leaning on _Graph Theory_ and _Lambda Calculus_, the way _value functions_ are deeply integral in the theory and the fact that _concept values_ are _typeless_ yet distinguished by the _value function_ that is yielding them calls for the integration of _Aspect Orientation_.
+
+C-rel interprets _value functions_ as _messages_ the concepts receive and reply by providing the associated values. Concepts can be produced as single entities responding to certain messages, or as instances of classes all similarly structured, or as extensions from a base prototype. Any concept, regardless of how it was built, may be given the ability to respond to different messages, or it may drop the ability to respond to some message, or it might _delegate_ (or required to delegate) some message handling to a different concept. 
+
+From the point of view of the “external world”, any entity, including what is normally considered a _basic type_ (as a number or a string) is simply a _concept_, and can only be manipulated through message passing. 
+
+> TODO
+
+### Lambda Calculus and Functional Evaluation
+
+> TODO
+
+### Intrinsic parallelism
+
+> TODO
