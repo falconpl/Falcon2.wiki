@@ -7,4 +7,4 @@
 ## Similar work
 * [Wolfram - Graph Programming](http://reference.wolfram.com/language/guide/GraphProgramming.html)
 * [XL - Concept Programming](https://en.m.wikipedia.org/wiki/XL_(programming_language))
-* [Relational Programming](http://wiki.c2.com/?RelationalProgrammingLanguage) — this is loose, as it’s a DB/data structure oriented language.
+* [Relational Programming](http://wiki.c2.com/?RelationalProgrammingLanguage) — this is loose, as talks about DB/data structure oriented languages.
