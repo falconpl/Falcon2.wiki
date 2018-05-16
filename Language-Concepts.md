@@ -34,23 +34,61 @@ For example, the simple operation `1 + 1` in a C-rel paradigm programming model 
 
 where `Num1` and `Num2` are _source_ concepts, `w` is a weight function querying the _“number”_ value of the ancestor concept, and `Sum` is the sink concept that has the `+` mathematical operation as its _composition function_.
 
-> While it is theoretically possible to write a complete program in C-Rel paradigm, and while what happens behind the scene in the virtual machine is very similar to the graph evaluation described here, the language itself is not that draconian, and expressions as `x = y + z` will work as expected.
+> While it is theoretically possible to write a complete program in C-Rel paradigm, and while what happens behind the scene in the virtual machine is very similar to the graph evaluation described here, the language itself is not that draconian, and expressions as `x = y + z`, or common imperative statements as if/else will work as expected.
 
 Under this paradigm, the _typing_ of the values is strictly determined by the _value function_ of the concepts. The values being manipulated in evaluation itself are considered _typeless_, as it is required that a type _adequate for the upcoming evaluation_ is obtained from the node through a value function. The failure of a concept to properly provide a valid value for an evaluation, or _receive_ a value as an intermediate or sink node in the graph, is considered an exception and makes the evaluation invalid.
 
 ### Aspect orientation
 
-While it is _theoretically_ possible to perform a C-Rel graph evaluation solely leaning on _Graph Theory_ and _Lambda Calculus_, the way _value functions_ are deeply integral in the theory and the fact that _concept values_ are _typeless_ yet distinguished by the _value function_ that is yielding them calls for the integration of _Aspect Orientation_.
+It is _theoretically_ possible to perform a C-Rel graph evaluation solely leaning on _Graph Theory_ and _Lambda Calculus_. However, the _value functions_, which are deeply integral in the theory, are somewhat akin to _propertoes_ in OOP. On the other hand, the applicability of properties to OOP entities depends on their _type_, while _concepts_ are _typeless_, and part of the role of the _value function_ is that of discovering what _kind_ of value is associated with a concept in a certain domain.
 
-C-rel interprets _value functions_ as _messages_ the concepts receive and reply by providing the associated values. Concepts can be produced as single entities responding to certain messages, or as instances of classes all similarly structured, or as extensions from a base prototype. Any concept, regardless of how it was built, may be given the ability to respond to different messages, or it may drop the ability to respond to some message, or it might _delegate_ (or required to delegate) some message handling to a different concept. 
+This element of the C-rel programming is better modelled by the _Aspect Oriented Paradigm_. By “better modelled” we mean that the AOP require less symbolic overhead with respect to any other paradigm (including functional and OOP) to express the concept of _value functions_. 
 
-From the point of view of the “external world”, any entity, including what is normally considered a _basic type_ (as a number or a string) is simply a _concept_, and can only be manipulated through message passing. 
+C-rel interprets _value functions_ as _messages_ received by concepts, which they reply reply by providing the associated values. Similarly, the assignment of values to non-source concepts happens by sending them a message which request them to properly update their internal state in order to reflect the values produced by the weights.
 
-> TODO
+Since aspect orientation is naturally part of C-rel, Falcon2 offers a complete implementation of the paradigm, to the point that a complete program could be written in AOP and imperative constructs only.
 
-### Lambda Calculus and Functional Evaluation
+Concepts can be produced as single entities responding to certain messages, or as instances of classes all similarly structured, or as extensions from a base prototype. Any concept, regardless of how it was built, may be given the ability to respond to different messages, or it may drop the ability to respond to some message, or it might _delegate_ (or required to delegate) some message handling to a different concept. 
 
-> TODO
+From the point of view of the “external world”, any entity, including what is normally considered a _basic type_ (as a number or a string) is simply a _concept_, and can only be manipulated through message passing. As the AOP implementation is complete, messages are not limited to cover the role of _value functions_. OOP method-like messages can be used in this context as well.
+
+
+### Lambda Calculus and Functional Programming Paradigm
+
+Another aspect of C-rel is the presence of _functions_ acting as _weights_ for graph arcs. The CR-Algebra on which C-rel is based leverages on _lambda calculus_ to compute the non-source node values, and this makes functional programming, based on lambda calculus, a natural component of C-rel.
+
+In C-Rel, any non-atomic part of the language is a _function_, or in other words, an expression (possibly parametric) to be evaluated. This includes “seemingly” imperative statements. For example:
+
+```
+if a == 1
+   print(“A is 1”)
+end
+```
+
+is sintactically and semantically equivalent to:
+
+```
+{if a == 1
+   print(“A is 1”)
+end}()
+```
+
+or again
+
+```
+expr = {if a == 1
+          print(“A is 1”)
+       end}
+expr()
+```
+
+or even:
+
+```
+Syn.if(a == 1 , print(“a is 1”))
+```
+
+> Moreover, syntactic constructs are themselves concepts: can be part of graphs and can be sent messages.
 
 ### Intrinsic parallelism
 
