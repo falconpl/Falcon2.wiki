@@ -82,12 +82,6 @@ expr = {if a == 1
 expr()
 ```
 
-or even:
-
-```
-Syn.if(a == 1 , print(“a is 1”))
-```
-
 > Moreover, syntactic constructs are themselves concepts: can be part of graphs and can be sent messages.
 
 ### Intrinsic parallelism
