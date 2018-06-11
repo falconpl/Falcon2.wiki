@@ -20,31 +20,31 @@ After the computation is complete, the computed concepts can be used as sources 
 
 ### Value types
 
-C-rel is fundamentally a _typeless_ paradigm when considering the classical definition of _typing_. On the other hand, values in C-rel are strongly associated with the _value function_ that associates _values_ with their _concept_ of origin.
+C-rel is fundamentally a _typeless_ paradigm, when considering the classical definition of _typing_. On the other hand, values in C-rel are inferred through the _value function_ that associates _values_ with their _concept_ of origin.
 
-For example, the simple operation `1 + 1` in a C-rel paradigm programming model becomes:
+For example, in C-rel paradigm programming model, the simple operation `1 + 1` becomes:
 
 ```
 [Num1]   [Num2]
     \     /
-   w \   / w: { number(Descendant) = number(Ancestor) }
+   w \   / w: {@number -> @number }
       (+)
-     [Sum]
+    [Result]
 ```
 
-where `Num1` and `Num2` are _source_ concepts, `w` is a weight function querying the _“number”_ value of the ancestor concept, and `Sum` is the sink concept that has the `+` mathematical operation as its _composition function_.
+where `Num1` and `Num2` are _source_ concepts, `w` is a weight function querying the _number_ value function of the ancestor concept and transferring it to the _number_ value function of the target, and `Result` is the sink concept where the final result will be stored, and has that has the `+` mathematical operation as its _coalesce function_.
 
-> While it is theoretically possible to write a complete program in C-Rel paradigm, and while what happens behind the scene in the virtual machine is very similar to the graph evaluation described here, the language itself is not that draconian, and expressions as `x = y + z`, or common imperative statements as if/else will work as expected.
+> Whilst theoretically possible to write a complete program in C-Rel paradigm, and while what happens behind the scene in the virtual machine is very similar to the graph evaluation described here, the language itself is not that draconian, and expressions as `x = y + z`, or common imperative statements as if/else will work as expected.
 
-Under this paradigm, the _typing_ of the values is strictly determined by the _value function_ of the concepts. The values being manipulated in evaluation itself are considered _typeless_, as it is required that a type _adequate for the upcoming evaluation_ is obtained from the node through a value function. The failure of a concept to properly provide a valid value for an evaluation, or _receive_ a value as an intermediate or sink node in the graph, is considered an exception and makes the evaluation invalid.
+Under this paradigm, the _typing_ of the values is strictly determined by the _value function_ of the concepts. The values in the evaluation are considered _typeless_, as it is required that a type _adequate for the upcoming evaluation_ is obtained from the node by the _weight function_, through a value function. The failure of a concept to provide a _value function_ as the _weight function_ requires, or receive a value as an intermediate or sink node in the graph, is considered an exception, and makes the evaluation invalid.
 
 ### Aspect orientation
 
-It is _theoretically_ possible to perform a C-Rel graph evaluation solely leaning on _Graph Theory_ and _Lambda Calculus_. However, the _value functions_, which are deeply integral in the theory, are somewhat akin to _propertoes_ in OOP. On the other hand, the applicability of properties to OOP entities depends on their _type_, while _concepts_ are _typeless_, and part of the role of the _value function_ is that of discovering what _kind_ of value is associated with a concept in a certain domain.
+It is _theoretically_ possible to perform a C-Rel graph evaluation solely leaning on _Graph Theory_ and _Lambda Calculus_. However, the _value functions_, which are deeply integral to the theory, are somewhat akin to _propertoes_ in OOP. On the other hand, the applicability of properties to OOP entities depends on their _type_, while _concepts_ are _typeless_, and part of the role of the _value function_ is that of discovering what _kind_ of value is associated with a concept in a certain domain.
 
 This element of the C-rel programming is better modelled by the _Aspect Oriented Paradigm_. By “better modelled” we mean that the AOP require less symbolic overhead with respect to any other paradigm (including functional and OOP) to express the concept of _value functions_. 
 
-C-rel interprets _value functions_ as _messages_ received by concepts, which they reply reply by providing the associated values. Similarly, the assignment of values to non-source concepts happens by sending them a message which request them to properly update their internal state in order to reflect the values produced by the weights.
+C-rel interprets _value functions_ as _messages_ received by concepts, which they reply by providing the associated values. Similarly, the assignment of values to non-source concepts happens by sending them a message which request them to properly update their internal state in order to reflect the values produced by the weights.
 
 Since aspect orientation is naturally part of C-rel, Falcon2 offers a complete implementation of the paradigm, to the point that a complete program could be written in AOP and imperative constructs only.
 
@@ -84,6 +84,4 @@ expr()
 
 > Moreover, syntactic constructs are themselves concepts: can be part of graphs and can be sent messages.
 
-### Intrinsic parallelism
-
-> TODO
+> More to come...
