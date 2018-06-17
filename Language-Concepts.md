@@ -126,5 +126,28 @@ The retroaction function is seen as a _batch coalesce function_ with two paramet
 
 This options can be set for both the coalesce functions, setting either or both to queue, override or discard the excess results.
 
+## Transparent graphs
 
+A transparent graph is a graph built out of simple building blocks, that are also _stock resources_ provided at language level. The concept of a transparent graph in C-Rel is analogous to the concept of _pure evaluation_ in a functional language: it's a graph without side effects, where the only thing taking place is a _pure computation_ of the value of the intermediate and final nodes, given the values in the sources of the graph.
+
+Transparent graphs should be the default choice for modelling knowledge bases and decision-oriented algorithms (which include most ML and AI algorithms), and they also have a place in common programming; as the engine can take some automatic decision supporting the computation in transparent graphs, it is advisable to create transparent graphs as large as possible, interfacing them with separate non-transparent graphs for the more logic-intense part of the computations.
+
+### Simple concepts
+
+A _simple concept_ just stores (more appropriately, we say it _assumes_) the values it receives, regardless of the structure of its coalesce and retroaction functions. When the values are updated, it notifies downstream the presence of new values, and it can be (atomically) queried for the values currently stored.
+
+While simple concepts will not alter the values received from their external interface, they can still have side effects triggered by some configuration of their values. We distinguish between _pure simple concepts_, that have no such side effect logic, and _impure simple concepts_ which require a separate processing of their state.
+
+### Simple coalesce function
+
+A _simple coalesce function_ passes the values to its concept (or to the retroaction function) directly, without any further processing. It can have any parameter reconciliation strategy (sequential, batch/queued, etc.) that is fit for the underlying concept.
+
+## Simple retroaction function
+
+Analogous to simple coalesce functions, the _simple retroaction function_ passes the value received from the coalesce functions directly to the underlying concept.
+
+### Transparent concepts
+
+The simplest form of concept is the _transparent concept_, which is constituted by a _pure simple concept_ interfaced through direct coalesce and recursion functions. Transparent concepts will be recognized by the engine as such, and special theoretical computations can take place over them, in order to compute values and relations between concepts. That values and relations can then be used in procedural logic or in other non-transparent graphs in separate, less optimized parts of the whole program.
+ 
 
