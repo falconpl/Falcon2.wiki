@@ -2,7 +2,7 @@ Falcon2 is based on a programming paradigm called __Concept-Relation Programming
 
 The theoretical base of the C-Rel is the _CR-Algebra_, briefly introduced here: https://www.researchgate.net/publication/324748341_Concept-Relation_Algebra
 
-Falcon2 has also elements of procedural/imperative programming, which are merged in the language as grammatic sugar and shortcuts for simple computations.
+Falcon2 has also elements of procedural/imperative programming, which are merged in the language as grammar sugar and shortcuts for simple computations.
 
 ## C-Rel concepts
 
