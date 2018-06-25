@@ -4,7 +4,7 @@ The theoretical base of the C-Rel is the _CR-Algebra_, briefly introduced here: 
 
 Falcon2 has also elements of procedural/imperative programming, which are merged in the language as grammar sugar and shortcuts for simple computations.
 
-* Base concepts / Functional Programming
-* Prototype Oriented programming
-* Aspect Oriented programming 
-* Concept-Relation programming
+* [[Base concepts / Functional Programming|Functional Programming]]
+* [[Prototype Oriented programming|Prototype Oriented programming]]
+* [[Aspect Oriented programming|Aspect Oriented programming]]
+* [[Concept-Relation programming|Concept Relation programming]]
