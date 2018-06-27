@@ -68,7 +68,7 @@ Functions/closures are similar to parametric/closed expressions, with some diffe
 * Different return semantic (see leave/return)
 * Unless having an explicit return, its value is considered nil 
 
-``
+```
 function NAME {(...)[...]
     a = 1
     b = 2
@@ -284,3 +284,5 @@ printl(b)        // 20 -- was exported by f()'s coda
 ```
 
 > Expression sequences can't have a coda.
+
+*more to come...*
