@@ -1,5 +1,8 @@
+Falcon2 OOP/AOP model
+
 Falcon2 object model is based on Aspect Oriented Programming; AOP itself refers to Object Oriented Programming, 
-but focuses on set of common operations called *aspects*, which cross-cut multiple isntances, or classes, depending on the flavor of AOP.
+but focuses on set of common operations called *aspects*, which cross-cut multiple isntances, or classes, depending
+on the flavor of AOP.
 
 ## Concepts
 
@@ -17,7 +20,7 @@ are coalesced in a C-rel computation;
 
 Notice the prominent absence of *methods*. Properties can store functions, and some ways to evaluate
 those functions will create an environment similar to what *methods* usually observe in a OOP model,
-but the mechanism used by Falcon2 is somewhat different.
+but the mechanism for method invocation used by Falcon2 is somewhat different.
 
 ### Defining concepts
 
@@ -37,8 +40,7 @@ concept NAME {
 
 // equivalent to
 NAME = :concept(NAME, {
-    prop1 = "some value"
-    prop2 = {()}
+    ...
 })
 ```
 
@@ -139,7 +141,7 @@ h = :hsend(cpt, func, handler)
 h(1,2,3)              // invokes cpt.func(1,2,3)
 ```
 
-The functions declare a local symbol called `hmsg`, that can be closed by the handler in order
+This functions declare a local symbol called `hmsg`, that can be closed by the handler in order
 to access the pre-existing handlers/underlying properties. For example
 
 ```
@@ -148,6 +150,11 @@ to access the pre-existing handlers/underlying properties. For example
     hmsg(param)
 })
 ```
+
+The functions `:hhget(cpt, prop)`, `:hhset(cpt, prop)` and `:hhsend(cpt, prop)` return
+respectively the current (topmost) set, get and send topmost handler for that property. 
+This allow to access the handler from common functions, handliong properties for multiple
+objects, or obviate the need for creating a closure for the `hmsg` local variable. 
 
 > The handler might also invoke `hmsg.clear()` to remove itself from the chain of handlers.
 
@@ -173,4 +180,34 @@ counter = {
 
 > `:fwdp` maintains the `self` context, but allows to send arbitrary parameters.
 
-*more to come*
+
+### Handlers by mask
+
+It is possible to create handlers for multiple messages, or for messages directed
+to non-existing properties, using the regular-expression match handlers.
+
+Passing a string or regular expression to the `:hset`, `:hget:` and `:hsend` function,
+in place of a symbol, results in message handling by name:
+
+```
+concept cpt {}
+
+:hset(cpt, ".*", 
+    {(prop, val)[hmsg] printl("cpt.", prop, "=", val)}
+)
+
+:hget(cpt, ".*", 
+    {(prop)[hmsg] printl("cpt.", prop)}
+)
+
+:hsend(cpt, ".*", 
+    {(msg, ...)[hmsg] /* handle msg(...) */ }
+)
+```
+
+> Notice that this version of the functions require the handler to provide an extra parameter, 
+which will receive the property/message that was invoked in a string.
+
+## Prototypes and rubber stamping
+
+> more to come...
