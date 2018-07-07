@@ -208,6 +208,93 @@ concept cpt {}
 > Notice that this version of the functions require the handler to provide an extra parameter, 
 which will receive the property/message that was invoked in a string.
 
-## Prototypes and rubber stamping
+## Concept prototyping
 
-> more to come...
+Concepts can be based on one or more _prototypes_, which provides them with basic functionalities. 
+In practice, every message not found in the topmost concept will be passed to its prototypes, first 
+last and recursively down to their prototypes, for them to reply. 
+
+To rely on prototypes, a concept needs to expose a `prototypes` property, which will contain a single
+concept, or a vector of concepts. It is then said that the concept is _derived_ from the exposed
+prototypes.
+
+
+### Concpet derivation
+
+Whenever the system wants to derive a new concept out of an existing one, it invokes its `derive` message.
+A concept planning to be a prototype should expose a `deerive` proeperty in order to configure newly derived
+concepts.
+
+The `derive` message is invoked with the new concept being formed as its first parameter, 
+and with other initialization parameters.
+
+### Declaring prototypes
+
+The `:proto` function will automatically store its first parameter in the `prototypes` proprty
+of the current `self` and evaluate the `derive` property of the prototype, passing its other
+parametrs directly to it.
+
+```
+concept base {
+    whoami = {() printl("I am ", self.name)}
+    derive = {(ncnt, name) ncnt..name = name }
+}
+
+concept derived {
+    :proto(base, "Derived")
+    
+    /* This is equivalent to:
+    prototypes = base
+    base.derive(self, "Derived")
+    */
+}
+
+derived.whoami()    // "I am Derived"
+```
+
+Although it's possible to manipulate the `prototypes` property directly,
+it's strongly advised to use the `:proto` function, as it will also check for constraints, 
+in particular for the dependency graph to be acyclic. 
+
+Creating cyclic dependencies might result in endless loops when sending
+
+### Rubber stamping
+
+The `:new` function generates a _derived concept_, 
+for which the original one becomes the prototype. This process is called _rubber stamping_.
+
+```
+concept base {
+    whoami = {() printl("I am ", self.name)}
+    derive = {(newc, name) newc..name = name }
+}
+
+derived = :new(base, "a new concept")
+derived.whoami()           // prints "I am a new concept"
+```
+
+Using `:new` is the preferred way to create an "instance" out of base concept. If multiple
+base concepts are involved (what is usually addressed through multiple inheritance in OOP),
+an intermediate prototype should be derived via `:proto` from the bases, and then each
+final concept should be created through `:new`
+
+```
+concept B1 {
+    fromB1 = {() printl("from B1") }
+}
+
+concept B2 {
+    fromB2 = {() printl("from B2") }
+}
+
+concept entry {
+    :proto(B1)
+    :proto(B2)
+    callMe = {() self.fromB1(); self.fromB2()}
+}
+
+e1 = :new(entry)
+e1.callMe()
+e1.fromB1()
+e1.fromB2()
+```
