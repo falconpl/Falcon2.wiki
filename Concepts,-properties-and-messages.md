@@ -1,8 +1,5 @@
-Falcon2 OOP/AOP model
-
 Falcon2 object model is based on Aspect Oriented Programming; AOP itself refers to Object Oriented Programming, 
-but focuses on set of common operations called *aspects*, which cross-cut multiple isntances, or classes, depending
-on the flavor of AOP.
+but focuses on set of common operations called *aspects*, which cross-cut multiple isntances, or classes, depending on the flavor of AOP.
 
 ## Concepts
 
