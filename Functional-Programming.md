@@ -183,12 +183,11 @@ f()     // This becomes "a*a" in this context
 
 ```
 returner = {(v) :return(v)}
-leaver = {(v) :leave(v); "left"}
+leaver = {(v) :leave(v)}
 
-function f(&expr,r,l) {
-    x = 1
-    if expr() {
-        x = l(0)
+function f(sel,r,l) {
+    if sel {
+        l(0)
     }
     else {
         r(1)
@@ -196,44 +195,9 @@ function f(&expr,r,l) {
     printl("I didn't return")
 }
 
-f(0, returner, leaver)  // nil and prints "I didn't return" 
-                        // leaver is executed, but it doesn't return, it just leaves itself
+f(1, returner, leaver)  // prints "I didn't return" 
+                        // leaver is executed, but it just leaves itself
 f(0, returner, leaver)  // 1 -- returner is executed
-                        // :return() exits the innermost function when invoked.
+                        // :return() exits the innermost function
 ```
 
-## Frame control flow -- break/continue
-
-```
-// break is a frame exit statement. It exits the innermost loop frame.
-// continue restarts the innermost loop frame.
-for a in [1 2 3 4]
-   if a == 2 continue  // skip 2
-   elif a == 3 break   // exits at 3
-   else print(a)
-   
-// equivalent to :continue() and :break(exitValue) function
-
-val = :for(v, [1 2 3 4], {:if(v==2, :break(v*2))})
-printl(val)   // 4
-
-```
-
-## Message coda
-
-Parametric expressions and functions can have a clause called "message coda", which publishes some
-of their locally visible symbols to the caller context (or towards the successor concept, when the
-expression is the weight of an arc).
-
-```
-function f(a) {
-    b = a*2
-    return a/2
-    => b         // message coda, equivalent to :coda(b)
-}
-
-printl(f(10))    // 5
-printl(b)        // 20 -- was exported by f()'s coda
-```
-
-> Expression sequences can't have a coda.
