@@ -40,31 +40,6 @@ NAME()
 // Here a and b are undefined 
 ```
 
-## Standard functions and reflection
-
-All the expressions, even the simple ones we have seen, are grammar sugar for the underlying
-function. The translation happens before the actual compilation step takes place.
-Standard function are in the "common" namespace, which is accessed through ":"
-
-```
-a = 1+1     // --> :let(a, :+(1,1))
-
-{
-    print("hello")
-    print("world")
-}                    // --> :run(print("hello"), print("world"))
-
-inc = {(a) 1+a}      // --> :let(inc, :expr(:params(a), 1+a))
-
-function NAME {(p0, p1)[c0=0, c1=0] 
-    c1 = c0+c1
-    c0 = p0+p1
-} 
-// --> :let(NAME, :defun(NAME, :params(p0,p1), :close(c0, c1), 
-//          :run(:let(c1, :+(c0,c1) ), :let(c0, :+(p0,p1)))
-//          ))
-```
-
 ## Evaluation eagerness control -- Eta parameters
 
 ```
