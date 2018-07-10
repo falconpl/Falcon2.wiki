@@ -7,4 +7,5 @@ The language is currently under (heavy) design. This home page is currently used
 ### Language Details
 
 * [[Basic Constructs|Basic Constructs]]
+* [[Functional Programming|Functional Programming]]
 * [[Concepts, properties and messages|Concepts, properties and messages]]
