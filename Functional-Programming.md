@@ -68,49 +68,89 @@ function NAME {(...)[...]
     b = 2
     expr1()
     expr2()
-    return v
 }
 
 NAME()
 // Here a and b are undefined 
+v = NAME()   // runtime error, as NAME() didn't return a value 
 ```
 
-## Evaluation eagerness control -- Eta parameters
-
-```
-// b is an ETA parameter.
-square = {(&a) my v = a(); v * v} 
-square(func())      // func() is NOT evalauted, but taken as is. 
-// it gets evaluated by "a()" in square(...)
-```
+> The `function` syntax construct is equivalent to the `:function()` function. More about parameter declarations in the functional model later.
 
 ## Parameter Declaration
 
-Parameter declaration syntax
+Parameter declaration syntax is common for parametric expressions an functions. The specification for parameters is:
+```
+PARAMS := PARAMLIST ?SEPARATOR ?ELLIPSE;
+PARAMLIST := *PARAMDECL;
+PARAMDECL := (?LAZYDECL NAME ?DFLT_VAL) | (HIDDENDECL ?LAZYDECL NAME DFLT_VAL);
+LAZYDECL := '&';
+HIDDENDECL := '*';
+DFLT_VAL := '=' VALUE;
+NAME := 0-9 a-z A-Z etc...
+SEPARATOR = ' ' | ',' | EOL;
+```
+An _eager parameter_ receives an expression that is evaluated before the final evaluation is performed.
+An _lazy parameter_ receives the parameter expression _as is_, without pre-evaluation.
+An _hidden parameter_ has no positional value in the parameter list, and must be explicitly named to give it a value. It's mandatory to provide a default value for hidden parameters.
+The ellipse indicates that other positional parameters are accepted (and can be accessed through several means).
+
+For example:
 
 ```
-f = {(eagerParam, &lazyParam, p="DefaultValue", ...) 
-    // ellipses "..." declare varadic parameters
-    doSomething()
+f = {(eagerParam, &lazyParam, p="DefaultValue", *hidden="DfltHidden" ...) 
+    // ... do something ...
 }
 
 f(
-    a+1,   // a+1 is evaluated here, and its result is passed to f
-    b+2,   // the expression "b+2" is passed as-is, and could be evaluated in other contexts
-           // (where b is a different local variable)
-    x: 1   // a named pararmeter -- as it's not in the list of formal params, it goes varadic
+    a+1,       // a+1 is evaluated here, and its result is passed to f
+    b+2,       // "b+2" is passed as-is, and could be evaluated within f
+               // (where b is a different local variable)
+    hidden: 1  // explicitly set hidden...
+    "p val"    // ... but p can still be set positionally as third param
+    10, 11, 12 // these are varadic parameters passed in coda.
 )
 ```
 
 ## Closure declaration
+Square brackets after parameter specification in expression and function declaration generate a closure. 
+
+Empty square brackets `[]` indicate that every non-local symbol is to be considered an external symbol to be closed. It is preferable to specify the closed symbols directly, so that non-declared symbols accessed in the declaration will be considered undefined and generate an error.
+
+It is possible to specify an initial value for the closed symbol; this will create a closure instance specific symbol, value, which will not be closed from the outer context.
+
+Examples:
 ```
 a = 100
-f = {()[a, b=10, c] 
-    // here a takes the value of 'a' in the parent context
-    // b is initialized to 10 no matter its value in the parent context
-    // as c is not in the parent context, closing c is an error.
+c = 101
+f1 = {() [] printl(a) }      // Closes 'a', as it's undefined in f1
+f2 = {() [] printl(b) }      // Searches 'b' but it will not find it
+f2 = {() [a] printl(a) }     // Preferred way to close 'a'
+f3 = {() [c=10] printl(c) }  // Will be 10, as 'c' the external c is ignored.
 }  
 ```
+
+## Lazy parameters
+
+Lazy parameters, prefixed with `&`, receive the expressions passed as parameters _as is_, that is, not pre-evaluated. This allows to receive expressions directly and then decide if (and how) to evaluate them at a later time.
+
+The following example evaluates the passed expression once every two calls.
+```
+// expr is a lazy parameter:
+f = {(&expr)[a=0] 
+    if a % 2 == 0 
+       expr()
+    a += 1
+}
+
+f(printl("one"))    // "one"
+f(printl("two"))    // nothing
+f(printl("three"))  // "three"
+f(printl("four"))   // nothing
+```
+
+> Notice that this would be equivalent to having an eager parameter which receives a indirect expression, but declaring
+the laziness of the parameter evaluation in the expression parameters allows for a simpler and more readable syntax.
 
 ## Frame exit: leave and return
 
