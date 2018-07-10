@@ -100,64 +100,6 @@ f = {()[a, b=10, c]
 }  
 ```
 
-## Flow control -- if
-
-```
-// The functional form...
-// :if( check, &exprIfTrue, &exprIfFalse)
-// ... is the same as
-if check
-    exprIfTrue
-else 
-    exprIfFalse
-
-// Notice the usage of {} (:run) for expression lists:
-
-if check {
-    printl("is true")
-    a = 0
-}
-else {
-    printl("is false")
-    a = 1
-}
-
-// which is equivalent to:
-:if( check, :run(print("is true"); a=0), :run(print("is false"); a=1))
-```
-
-## Flow control -- While
-
-```
-// :while(check, &expr)
-a = 10
-while a > 0 {
-    printl(a)
-    a -= 1
-}
-```
-
-## Flow control -- for
-
-```
-// :for(&symbol, start, end, step, &body, &first={}, &last={}, &middle={})
-
-for i = 1 to 10 step 1
-    printl(i)
-```
-
-## Flow control -- for/in
-
-```
-// :forin(&symbol, sequence, &body, &first={}, &last={}, &middle={})
-
-for i in generator
-    print(i)
-    forfirst print("\"")
-    formiddle print(", ")
-    forlast printl(".")
-```
-
 ## Frame exit: leave and return
 
 The keword leave (with the options ? and *) terminates the current evaluation frame, assigning
