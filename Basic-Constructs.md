@@ -86,7 +86,7 @@ else
 Which expands in the functional form: `:if( &exprCheck, &exprIfTrue, &exprIfFalse={})`
 
 Multiple expressions can be evaluated using `{}` / `:run()`:
-
+```
 if check {
     printl("is true")
     a = 0
@@ -185,6 +185,6 @@ The `ffExpr` (or `first` parameter) if present, it's evaluated before the first 
 // prints "Numbers: 0, 3, 6, 9."
 ```
 
-The `continue` clause will re-evaluate the `seqExpr`, skipping the rest of the expressions to be evaluated (i.e. `middle` or `last`), while `break` or `break(value)` will exit the loop immediately.
+The `continue` expression/function will re-evaluate the `seqExpr`, skipping the rest of the expressions to be evaluated (i.e. `middle` or `last`), while `break` or `:break(value)` will exit the loop immediately.
 
-The value of the for expression/`:for` function is the value of the last evaluation of `seqExpr`, or the value set in `break(value)` if the loop is so terminated.
+The value of the for expression/`:for` function is the value of the last evaluation of `seqExpr`, or the value set in `:break(value)` if the loop is so terminated.
