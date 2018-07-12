@@ -201,3 +201,43 @@ f(0, returner, leaver)  // 1 -- returner is executed
                         // :return() exits the innermost function
 ```
 
+## Parameter access
+
+Some standard functions allow to access the parameters of the _current evaluation_ by position, by name and by their varadic status.
+
+> It is not possible to access parameters of an outer explicit evaluation (function call or expression evaluation).
+
+* `:pcount()`: returns the total count of parameters for this evaluation (including varadic parameters).
+* `:vpcount()`: returns the count of varadic parameters in this evaluation.
+* `:param(n)`: retreives the n-th positional parameter, without distinction for named and varadic parameters (won't access hidden parameters).
+* `:vparam(n)`: retreives the n-th positional varadic parameter, the first one numbered 0.
+* `:params()`: returns a vector containing all the positional parameters (not including hidden parameters).
+* `:vparams()`: returns a vector containing the varadic parameters only, respecting their order.
+* `:pdict()`: returns a dictionary containing all the non-varadic parameters (including hidden parameters); 
+the key of the dictionary is the parameter symbol.
+
+> Notice that hidden parameters are non-positional; hence, it's not possible to access them by order or retreive them in an oredered set.
+
+## Indirect evaluation
+
+The `:eval()` function family allows for indirect evaluation.
+
+* `:eval(expr, ...)`  performs a parametric evaluation of `expr`, passing its other parameters to it. Named parameters will be
+passed as such to `expr`.
+* `:veval(expr, pvect, pdict=[=>])` performs a parametric evaluation of `expr`, expanding the content of the vector `pvect` as the
+positional parameters, and assigning the entries in `pdict` to the parameters by name.
+
+## Evaluation forwarding
+
+There is a set of functions _forwarding_ the current evaluation. This means that the current evaluation frame is discarded, and substituted with the forward evaluation frame. 
+This procedure is more efficient than generating another evaluation frame to then capture its result, to pass it back to the current caller.
+It is particularly useful when handlers and delegates perform some pre-processing, and then need to invoke a different function.
+
+> Forward functions don't return; instead the caller receives the result of the forwarded expression.
+
+* `:forward(expr)`: substitues the current frame with `expr`; it receives the same parameters as the ones active in the current frame.
+* `:forwardp(expr,...)`: Substitutes the current frame with `expr`, and replaces the current parameters with its varadic parameters.
+* `:forwardv(expr, pvect, pdict=[=>]): Substitutes the current frame with `expr`, expanding the content of the vector `pvect` as the
+positional parameters for the new evaluation, and assigning the entries in `pdict` to the parameters by name.
+
+
