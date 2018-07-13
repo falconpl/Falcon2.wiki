@@ -54,13 +54,11 @@ c = 0
 expr(1)         // evaluates to 111
 ```
 
-## Functions and closures
+## Functions
 
-Functions/closures are similar to parametric/closed expressions, with some differences:
-* Can optionally have a name as part of their metadata
-* All variable declarations are scoped locally (can't access nor overwrite outer scope variables)
-* Different return semantic (see leave/return)
-* Unless having an explicit return, evaluates to `nil`. 
+Functions are named parametric/closed expressions, which by default, do not evaluate as their last expression. An explicit statement/exit frame function called `leave` must be invoked for that (it's the equivalent of `return` in most programming languages). 
+
+> Functions that do not return will actually be considered `void` evaluations. More on this later.
 
 ```
 function NAME {(...)[...]
@@ -75,7 +73,7 @@ NAME()
 v = NAME()   // runtime error, as NAME() didn't return a value 
 ```
 
-> The `function` syntax construct is equivalent to the `:function()` function. More about parameter declarations in the functional model later.
+The `function` syntax construct is equivalent to the `:function()` function. More about parameter declarations in the functional model later.
 
 ## Parameter Declaration
 
@@ -152,27 +150,34 @@ f(printl("four"))   // nothing
 > Notice that this would be equivalent to having an eager parameter which receives a indirect expression, but declaring
 the laziness of the parameter evaluation in the expression parameters allows for a simpler and more readable syntax.
 
-## Frame exit: leave and return
+## Frame exit and void evaluations
 
-The keword leave (with the options ? and *) terminates the current evaluation frame, assigning
+Normally, every evaluation yields the value of the last sub-expression being evaluated, while functions that do not explicitly `leave` their evaluation are considered `void`.
+
+The keyword leave (with the options ? and *) terminates the current evaluation frame, possibly assigning
 a value to it.
+
+It has the form functional form `:leave()`, which yields a `void` result, and  
+`:leave(&value, &more=false, &evalOnReturn=false)`, which correspond to the following statements
+
+* `leave` -> `:leave()`
+* `leave x` -> `:leave(x)`
+* `leave? x` -> `:leave(x, true)`
+* `leave& x` -> `:leave(x, false, true)`
+* `leave?& x -> `:leave(x, true, true)`
+
+The `more` parameter indicates that there are more results that the evaluation might yield if invoked again:\
+
 ```
-// :leave(value=nil, more=false, evalOnReturn=false)
-// leave -> :leave()
-// leave x -> :leave(x)
-// leave? x -> :leave(x, true)
-// leave& x -> :leave(x, false, true)
-// leave?& x -> :leave(x, true, true)
-
-
 generator = {(v)[idx=0]
    id = idx; idx += 1
-   :leave(v[id], idx < v.len)
+   :leave(v[id], more=idx < v.len)
 }
 for i in generator([1 2 3])
     printl(i)
 ```    
-valOnReturn takes an expression and evaluates it after return, in the calling context
+
+The `evalOnReturn` indicate to re-evaluate the returned value right after the frame has been left, i.e. in the caller's evaluation frame.
 
 ```
 squareA = {() leave& a*a}
@@ -181,25 +186,37 @@ f()     // This becomes "a*a" in this context
 // Return is the same as leave, but it exits the current function frame.
 ```
 
-```
-returner = {(v) :return(v)}
-leaver = {(v) :leave(v)}
+> Notice that the value parameter in `:leave` is lazy: when `evalOnReturn` is false, it is evaluated in the current (`:leave` caller's) frame.
 
-function f(sel,r,l) {
-    if sel {
-        l(0)
-    }
-    else {
-        r(1)
-    }
-    printl("I didn't return")
+It is legal for the `value` parameter to evaluate as `void`; in that case, the frame will be `void`, and both `more` and `evalOnReturn` will be ignored.
+
+### Void evaluations
+
+Function not leaving their frames, or parametric evaluations explicitly using the `leave` keyword, will yield a `void` value when evaluated.
+
+`void` is a non-value which cannot be assigned, tested or iterated upon. Assigning or testing for a void evaluation causes a runtime error, while iterating on that causes the iteration to be stopped (or possibly never performed).
+
+For example, a complete generator can be:
+
+```
+function make_generator {(seq) 
+   leave {()[seq, idp=0]
+      id = idp; idp += 1
+      
+      if seq.length() <= id    // empty/ out of range?
+          leave                // (1) - leave as void
+      elif seq.length() == idp // last loop?
+          leave seq[id]        // (2) - leave deterministically
+      else leave? seq[id]      // (3) - leave, but more to come
+   }
 }
-
-f(1, returner, leaver)  // prints "I didn't return" 
-                        // leaver is executed, but it just leaves itself
-f(0, returner, leaver)  // 1 -- returner is executed
-                        // :return() exits the innermost function
 ```
+
+Notice `(3)`, generating a _doubtful_ frame exit, which implies more values can be found, and `(1)` that specifies no result available.
+
+Iterations that need to know whether an element is the last or not will see `(2)` exit frame as _deterministic_, and treat that value as the last in the sequence.
+
+> This verbose/inefficient three way `if` statement is shown here for explanatory purposes. A more efficient way of perform the same operation is `:leave(seq.at(id), idp < seq.length())`; as `seq.at(id)` will evaluate to `void` when id is out of range, there isn't any need for the check ar `(1)`, and being a lazy parameter, in that case `idp < seq.length()` will not be evaluated.
 
 ## Parameter access
 
@@ -239,5 +256,4 @@ It is particularly useful when handlers and delegates perform some pre-processin
 * `:forwardp(expr,...)`: Substitutes the current frame with `expr`, and replaces the current parameters with its varadic parameters.
 * `:forwardv(expr, pvect, pdict=[=>]): Substitutes the current frame with `expr`, expanding the content of the vector `pvect` as the
 positional parameters for the new evaluation, and assigning the entries in `pdict` to the parameters by name.
-
 
