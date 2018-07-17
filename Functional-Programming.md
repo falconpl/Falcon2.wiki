@@ -162,11 +162,24 @@ f(printl("four"))   // nothing
 > Notice that this would be equivalent to having an eager parameter which receives a indirect expression, but declaring
 the laziness of the parameter evaluation in the expression parameters allows for a simpler and more readable syntax.
 
+## Functional function definition
+
+The functions `:defun` and `:expr` are equivalent to the grammar constructs `function Name {(...)[...] ... }` and `{(...)[...] ...}`. To define the parameters and closed symbols for the functional definitions, the functions `:defp(&...)` and `:cl(&...)` are provided. For example:
+
+```
+x =1
+f = :expr( :defp(a, &b) :cl(x, y=10)
+    y+=1
+    leave x + y + a + b() )
+```
+
+> `:defp` and `:cl` are specially known by `:expr` and `:defun`, and they are evaluated properly by the engine. Invoking them outside a definition is a runtime error.
+
 ## Frame exit and void evaluations
 
-Normally, every evaluation yields the value of the last sub-expression being evaluated, while functions that do not explicitly `leave` their evaluation are considered `void`.
+Normally, every evaluation yields the value of the last sub-expression being evaluated.
 
-The keyword leave (with the options ? and *) terminates the current evaluation frame, possibly assigning
+The keyword leave (with the options ? and &) terminates the current evaluation frame, possibly assigning
 a value to it.
 
 It has the form functional form `:leave()`, which yields a `void` result, and  
@@ -178,7 +191,7 @@ It has the form functional form `:leave()`, which yields a `void` result, and
 * `leave& x` -> `:leave(x, false, true)`
 * `leave?& x -> `:leave(x, true, true)`
 
-The `more` parameter indicates that there are more results that the evaluation might yield if invoked again:\
+The `more` parameter indicates that there are more results that the evaluation might yield if invoked again:
 
 ```
 generator = {(v)[idx=0]
@@ -204,7 +217,7 @@ It is legal for the `value` parameter to evaluate as `void`; in that case, the f
 
 ### Void evaluations
 
-Function not leaving their frames, or parametric evaluations explicitly using the `leave` keyword, will yield a `void` value when evaluated.
+Evaluations explicitly using the `leave` keyword will yield a `void` value.
 
 `void` is a non-value which cannot be assigned, tested or iterated upon. Assigning or testing for a void evaluation causes a runtime error, while iterating on that causes the iteration to be stopped (or possibly never performed).
 
@@ -228,7 +241,7 @@ Notice `(3)`, generating a _doubtful_ frame exit, which implies more values can 
 
 Iterations that need to know whether an element is the last or not will see `(2)` exit frame as _deterministic_, and treat that value as the last in the sequence.
 
-> This verbose/inefficient three way `if` statement is shown here for explanatory purposes. A more efficient way of perform the same operation is `:leave(seq.at(id), idp < seq.length())`; as `seq.at(id)` will evaluate to `void` when id is out of range, there isn't any need for the check ar `(1)`, and being a lazy parameter, in that case `idp < seq.length()` will not be evaluated.
+> This verbose/inefficient three way `if` statement is shown here for explanatory purposes. A more efficient way of perform the same operation is `:leave(seq.at(id), idp < seq.length())`; as `seq.at(id)` will evaluate to `void` when id is out of range, there isn't any need for the check at `(1)`, and being a lazy parameter, in that case `idp < seq.length()` will not be evaluated.
 
 ## Parameter access
 
@@ -268,5 +281,3 @@ It is particularly useful when handlers and delegates perform some pre-processin
 * `:forwardp(expr,...)`: Substitutes the current frame with `expr`, and replaces the current parameters with its varadic parameters.
 * `:forwardv(expr, pvect, pdict=[=>])`: Substitutes the current frame with `expr`, expanding the content of the vector `pvect` as the
 positional parameters for the new evaluation, and assigning the entries in `pdict` to the parameters by name.
-
-## 
