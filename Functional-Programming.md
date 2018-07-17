@@ -54,12 +54,21 @@ c = 0
 expr(1)         // evaluates to 111
 ```
 
+### Referring to the current evaluation
+
+The symbol `selfie` refers to the current evaluation frame, and can be used to recurse in expressions that can't access their own symbol. For example:
+
+```
+print( "Fibonacci 10 = ",  {(n)
+   if n <= 1 1
+   else n + selfie(n-1)
+   }(10)
+)
+``` 
+
 ## Functions
 
-Functions are named parametric/closed expressions, which by default, do not evaluate as their last expression. An explicit statement/exit frame function called `leave` must be invoked for that (it's the equivalent of `return` in most programming languages). 
-
-> Functions that do not return will actually be considered `void` evaluations. More on this later.
-
+Functions are named parametric/closed expressions; also, anonymous functions are parametric expressions.
 ```
 function NAME {(...)[...]
     a = 1
@@ -68,12 +77,15 @@ function NAME {(...)[...]
     expr2()
 }
 
-NAME()
-// Here a and b are undefined 
-v = NAME()   // runtime error, as NAME() didn't return a value 
+NAME() 
 ```
 
-The `function` syntax construct is equivalent to the `:function()` function. More about parameter declarations in the functional model later.
+The `function` syntax construct is equivalent to the expression `name = :defun(name,...)` function, and if NAME=nil, it's equivalent to `:expr()`. More about parameter declarations in the functional model later.
+
+> The function name is a metadata available for debugging purpose only, and it doesn't _identifies_ a function, which is usually invoked (and known in a stack trace) through the _symbol_ to which it was assigned at the moment of the call. 
+> This also implies that a function can't necessarily rely on the `name` parameter to call itself, as it is known to the system through the _symbols_ or _concept properties_ to which it is assigned.
+ 
+
 
 ## Parameter Declaration
 
@@ -254,6 +266,7 @@ It is particularly useful when handlers and delegates perform some pre-processin
 
 * `:forward(expr)`: substitues the current frame with `expr`; it receives the same parameters as the ones active in the current frame.
 * `:forwardp(expr,...)`: Substitutes the current frame with `expr`, and replaces the current parameters with its varadic parameters.
-* `:forwardv(expr, pvect, pdict=[=>]): Substitutes the current frame with `expr`, expanding the content of the vector `pvect` as the
+* `:forwardv(expr, pvect, pdict=[=>])`: Substitutes the current frame with `expr`, expanding the content of the vector `pvect` as the
 positional parameters for the new evaluation, and assigning the entries in `pdict` to the parameters by name.
 
+## 
