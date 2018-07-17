@@ -95,9 +95,9 @@ PARAMS := PARAMLIST ?SEPARATOR ?ELLIPSE;
 PARAMLIST := *PARAMDECL;
 PARAMDECL := (?LAZYDECL NAME ?DFLT_VAL) | (HIDDENDECL ?LAZYDECL NAME DFLT_VAL);
 LAZYDECL := '&';
-HIDDENDECL := '*';
+HIDDENDECL := '@';
 DFLT_VAL := '=' VALUE;
-NAME := 0-9 a-z A-Z etc...
+NAME := 0-9 a-z ƒA-Z etc...
 SEPARATOR = ' ' | ',' | EOL;
 ```
 An _eager parameter_ receives an expression that is evaluated before the final evaluation is performed.
@@ -108,7 +108,7 @@ The ellipse indicates that other positional parameters are accepted (and can be 
 For example:
 
 ```
-f = {(eagerParam, &lazyParam, p="DefaultValue", *hidden="DfltHidden" ...) 
+f = {(eagerParam, &lazyParam, p="DefaultValue", @hidden="DfltHidden" ...) 
     // ... do something ...
 }
 
@@ -116,11 +116,22 @@ f(
     a+1,       // a+1 is evaluated here, and its result is passed to f
     b+2,       // "b+2" is passed as-is, and could be evaluated within f
                // (where b is a different local variable)
-    hidden: 1  // explicitly set hidden...
+    hidden= 1  // explicitly set hidden...
     "p val"    // ... but p can still be set positionally as third param
     10, 11, 12 // these are varadic parameters passed in coda.
 )
 ```
+
+> The evaluation invocation context constitutes a context separate from its caller, and partially distinct from the actual evaluation context. This means that `hidden=1` will create a symbol that will be interpreted as a parameter.
+
+Eta-parameters (e.g. `&name`) cannot normally be assigned by name, as `name=expr` will be interpreted as a literal expression given as the eta-parameters, even when the parameter is `&name`. The prefix `&` allows to access eta-parameters by name:
+
+```
+f = {(&a, &b) a() + b()*2 }
+f( &b= a=1,  &a= b=2 }  // b is the second parameter, so f(2,1) = 4
+```   
+
+> Passing `&x= expr` in invocations expands into `x = {() expr}`, and can be used as a fast mean to pass an expression as-is as to a non-eta named parameter.
 
 ## Closure declaration
 Square brackets after parameter specification in expression and function declaration generate a closure. 
