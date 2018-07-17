@@ -59,7 +59,7 @@ expr(1)         // evaluates to 111
 The symbol `selfie` refers to the current evaluation frame, and can be used to recurse in expressions that can't access their own symbol. For example:
 
 ```
-print( "Fibonacci 10 = ",  {(n)
+print( "Sum of 10 numbers = ",  {(n)
    if n <= 1 1
    else n + selfie(n-1)
    }(10)
