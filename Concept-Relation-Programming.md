@@ -1,3 +1,5 @@
+(being reworked)
+
 A Concept-Relation sub-program is a _Directed Weighed Graph_ of _Concepts_ connected through _Relations_.
 
 _Concepts_ are similar to _nodes_ in traditional graph theory, with the addition of an unspecified set of _value functions_, which associate the _Concept_ to a _Value_. 
