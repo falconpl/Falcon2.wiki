@@ -87,15 +87,17 @@ is grammar sugar for the `:relate(initial, weight, terminal=nil)` function.
 Graphs are defined similarly to concepts and functions. The construct `graph name expr` creates a graph where all the
 arrow constructs (or `:relate` functions) are seen as component of the graph.
 
+In the following code, the expression in the `graph` construct _generates_ the graph, as well as performing other activities. Then, the graph is evaluated.
 
+_working out the details..._
 ```
+sink = :Number()
 graph Inc {
-    1 -> {(asInt) asInt + n} -> sink
+    print("Busy creating the graph here...")
+    1 -> {(asInt) asInt + 1} -> sink
 }
-
-Y = :Number()
-Inc(Y, 5)
-print(Y)        # 6
+Inc()
+print(sink)        # 6
 ```
 
 ```
