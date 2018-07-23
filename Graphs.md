@@ -51,11 +51,45 @@ also traks of other relations having their initial and terminal concepts as sour
 * Relation.sources returns a pair of sets of relations having the initial and terminal nodes as their terminal
 * Relation.sinks returns a pair of sets of relations having the initial and terminal nodes as their initial
 
+### Evaluating relations
 
-## Graphs
+Generally, relations are evaluated in a graph context (by evaluating the graph in which they are defined). However it is
+possible to evaluate the relation only.
 
 ```
-graph Inc {(sink, n=1)
+R = 4-> {(asNumber) asNumber*2} -> Sink
+R()
+print(Sink)                # 8
+```
+
+For all intent and purpose, evaluating a relation corresponds to creating an anonymous graph containing the relation only, and evaluating that graph.
+
+### Terminal-less relations
+
+It is possible to define a relation comprising the initial concept and a weight function only, in order to perform some computation on the values extracted during the computation. For example:
+
+```
+R = C -> {(value) print(v1+v2)}
+```
+
+Evaluating `R()` won't modify `C`, but will print the sum of the values `v1` and `v2`.
+
+### Relate function
+
+The _arrow construct_ 
+
+`initial -> weight -> terminal`
+
+is grammar sugar for the `:relate(initial, weight, terminal=nil)` function.
+
+## Defining Graphs
+
+Graphs are defined similarly to concepts and functions. The construct `graph name expr` creates a graph where all the
+arrow constructs (or `:relate` functions) are seen as component of the graph.
+
+
+```
+graph Inc {
     1 -> {(asInt) asInt + n} -> sink
 }
 
