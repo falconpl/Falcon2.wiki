@@ -1,8 +1,8 @@
 While _concepts_ are the main _data structure_ in Falcon2, Graphs are the main _procedural structure_. 
 For _procedural structure_, we mean the way in which the program logic flows. 
 
-Structurally, the graph is a set of _relations_ between concepts. Relations can be seen as functions
-getting _values_ from upstream concepts, and presenting transformed _values_ to _downstream concepts_
+Structurally, the graph is a concept holding set of _relations_. Relations can be seen as functions
+getting _values_ from _upstream concepts_, and presenting transformed _values_ to _downstream concepts_
 
 The procedural flow is automatically parallelized, and each computation is performed when necessary,
 in order to transfer the values to all the _sink_ concepts.
@@ -84,31 +84,48 @@ is grammar sugar for the `:relate(initial, weight, terminal=nil)` function.
 
 ## Defining Graphs
 
-Graphs are defined similarly to concepts and functions. The construct `graph name expr` creates a graph where all the
-arrow constructs (or `:relate` functions) are seen as component of the graph.
+Graphs are structurally just concepts in which relations are defined. Using the arrow construct (or the `:relate` function) within the definition of concept is enough to define a graph.
 
-In the following code, the expression in the `graph` construct _generates_ the graph, as well as performing other activities. Then, the graph is evaluated.
-
-_working out the details..._
-```
-sink = :Number()
-graph Inc {
-    print("Busy creating the graph here...")
-    1 -> {(asInt) asInt + 1} -> sink
-}
-Inc()
-print(sink)        # 6
-```
+For example:
 
 ```
-Y = :Number()
-
-graph G {
-    1 -> {(asInt) asInt+1} -> Y
+concept Incrementor {
+    function derive {( soruce, sink ) 
+        source -> {(asInt) asInt + 1 } -> sink
+    }
 }
 
-G()
-print(Y)        # 2
+target = :Number()
+inc = :new(Incrementor, 5, target)
+:flow(graph)
+print(target)        # 6
+```
+Here, the `derive` method is invoked by `:new`, which creates a simple graph in `Incrementor` with one relation only. The `:flow` function evaluates the graph, which basically invokes the weight on source, taking its `asInt` value, and sending the value incremented by one to `target`.
+
+By default, graph concepts are not provided with any special member, and their relation network is entirely manipulated by functions in the generic namespace as `:flow`. This means that it's not normally possible to delegate graph related features. However, the `:graph` base concept, available in the common namespace, provides methods analogue to the graph functions, and can be used as a prototype if so desired.
+
+For example, the previous program is equivalent to:
+
+```
+concept Incrementor {
+    :proto(:graph)
+    function derive {( soruce, sink ) 
+        source -> {(asInt) asInt + 1 } -> sink
+    }
+}
+
+target = :Number()
+inc = :new(Incrementor, 5, target)
+graph.flow()          # defined as `{(...) :passvp(:flow, self)}`
+print(target)         # 6
 ```
 
-_...more to come..._
+
+_more to do..._
+* Defining values
+* Named results  {() ... => valueName}
+* Coalesce functions
+* Retroaction functions
+* Mutuality functions
+* Parametric flow evaluation
+* Correlation
