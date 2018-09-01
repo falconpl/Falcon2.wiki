@@ -41,7 +41,7 @@ NAME = :concept(NAME, {
 })
 ```
 
-The cocnept definition happens inline with the rest of the program flow, and respects the default
+The concept definition happens inline with the rest of the program flow, and respects the default
 visibility rules. Notice that this includes the fact that the :concept() function will be greedy about any symbol
 defined during its evaluation, i.e. the symbols defined in the body will not be visible outside :concept()
 evaluation.
@@ -63,16 +63,18 @@ Concepts can receive three type of messages to:
 ```
 // Getting a property value
 printl(cp.prop0)                // or
-printl(:getp(cp, prop0))
+printl(:getp(cp, "prop0"))
 
 // Setting a property value
 cp.prop0 = value                // or
-printl(:setp(cp, prop0, value))
+printl(:setp(cp, "prop0", value))
 
 // evaluating a property
 cp.prop1(1,2,3 ...)             // or
-:send(cp, prop1, 1, 2, 3...)
+:send(cp, "prop1", 1, 2, 3...)
 ```
+
+> Instead of passing the property name to `:send`, `:setp` and `:getp` as a string, it's possible to use a symbolic name through the "$" symbol prefix, as i.e. `$prop1`.
 
 In case of property evaluation, the :send() function sets a special symbol called *self*, that will be visible in the
 property evaluation context, representing the concept on which the evaluation is performed. For example:
@@ -85,12 +87,25 @@ cp = :concept({
     }
 })
 
-:send(cp, display, "My name is:") // or cp.display("My name is:")
+:send(cp, $display, "My name is:") // or cp.display("My name is:")
 ```
 
 By default, it's an error to send any message for an unexisting property; so, normally, setting the value of a property
 that doesn't exist would cause an error. However, this behavior can be overridden.
 
+> Sending a message for a property equates to getting the value of the property, setting the `self` context and evaluating it. As everything can be evaluated, it is not necessary to know in advance whether the property receiving the message is a function or any other entity. For example:
+
+```
+concept C {
+   p0 = "Hello"
+   p1 = {() return "World"}
+}
+printl(C.p0)      // "Hello"
+printl(C.p0())    // still "Hello"
+printl(:send(C, $p0))  // again "Hello"
+printl(C.p1)      // it's a function
+printl(C.p1())    // "World"
+```
 
 ### Direct property access
 
@@ -100,11 +115,11 @@ using the :property() function.
 ```
 // Direct property access
 print(cp..prop0)                // or
-:property(cp, prop0)
+:property(cp, "prop0")
 
 // Direct property assignment
 cp..prop1 = "New value"         // or
-:property(cp, prop1, "New Value")
+:property(cp, "prop1", "New Value")
 ```
 
 This mechanism bypassees any message control (*handling* and *delegation*), allowing the user to overwrite
@@ -126,15 +141,15 @@ be used to invoke the previous handler, or the base behavior if that was the fir
 and to remove it with clear.
 
 ```
-h = :hset(cpt, property, handler)
+h = :hset(cpt, "property", handler)
 cpt.property = 1    // invokes handler(1)
 h(2)                // sets the property to 2
 h.clear()           // removes the handler
 
-h = :hget(cpt, property, handler)
+h = :hget(cpt, "property", handler)
 print(h())          // gets the property
 
-h = :hsend(cpt, func, handler)
+h = :hsend(cpt, "func", handler)
 h(1,2,3)              // invokes cpt.func(1,2,3)
 ```
 
@@ -142,7 +157,7 @@ This functions declare a local symbol called `hmsg`, that can be closed by the h
 to access the pre-existing handlers/underlying properties. For example
 
 ```
-:hsend(cpt, prop, {(param)[hmsg]
+:hsend(cpt, $prop, {(param)[hmsg]
     printl("My parameter was ", param)
     hmsg(param)
 })
@@ -168,7 +183,7 @@ counter = {
     function inc{(amount=1) self..count += amount}
 }
 
-:hsend(counter, inc, {(amount=1)
+:hsend(counter, "inc", {(amount=1)
     printl("Incrementing ", self..count, " of ", amount)
     // With :fwd, the function in self..inc will inherit the current self.
     :fwd(self..inc)
