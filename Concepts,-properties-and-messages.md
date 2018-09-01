@@ -263,7 +263,7 @@ for which the original one becomes the prototype. This process is called _rubber
 ```
 concept base {
     whoami = {() printl("I am ", self.name)}
-    derive = {(newc, name) newc..name = name }
+    derive = {(name) self..name = name }
 }
 
 derived = :new(base, "a new concept")
@@ -286,7 +286,7 @@ concept B2 {
 
 concept entry {
     :proto(B1)
-    :proto(B2)
+    :proto(B2)   # Or proto(B1, B2)
     callMe = {() self.fromB1(); self.fromB2()}
 }
 
