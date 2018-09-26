@@ -14,11 +14,11 @@ _Relations_ are akin to _weighed arcs_ in graph theory, with the relevant differ
 
 With the generic name of _concept value_ we indicate the set of all the possible _values_ that the application of all the defined _value functions_ to a given concept might yield.
 
-The value of a node is either “given”, when it’s a _source_ for the graph, or _fully determined_ by the value of its ancestors, transferred by the _weights_ of the relations connecting them, through the mediation of a _composition function_, which is concept-specific.
+The value of a node is either “given”, when it’s a _source_ for the graph, or _fully determined_ by the value of its ancestors, transferred by the _weights_ of the relations connecting them, through the mediation of a _concept function_, which is concept-specific.
 
 A C-rel sub-program consists in the evaluation of the value of the _sink_ concepts, which are those without descendants, given the value of the _source_ concepts. This operational step is said _Graph Evaluation_, and it’s considered atomic from the outside. The evaluation can be interrupted for inspection and debugging purposes, but it cannot be redirected, modified or purposefully used in other evaluations before completion.
 
-After the computation is complete, the computed concepts can be used as sources in other sub-programs, or queried through imperative stile programming constructs. 
+After the evaluation is complete, the computed concepts can be used as sources in other sub-programs, or queried through imperative stile programming constructs. 
 
 ### Value types
 
